@@ -10,7 +10,7 @@ def home():
 @app.route('/api/teams')
 def teams():
     teams = ipl.teams_api()
-    return jsonify(teams)
+    return teams
 
 @app.route('/api/teamvteam')
 def teamvteam():
@@ -18,8 +18,24 @@ def teamvteam():
     team2 = request.args.get('team2')
 
     response = ipl.teamVteamAPI(team1,team2)
-    return jsonify(response)
+    return response
 
+@app.route('/api/team-record')
+def team_record():
+    team_name = request.args.get('team')
+    response = ipl.teamAPI(team_name)
+    return response
 
+@app.route('/api/batting-record')
+def batting_record():
+    batsman_name = request.args.get('batsman')
+    response = ipl.batsmanAPI(batsman_name)
+    return response
+
+@app.route('/api/bowling-record')
+def bowling_record():
+    bowler_name = request.args.get('bowler')
+    response = ipl.bowlerAPI(bowler_name)
+    return response
 
 app.run(debug=True)
