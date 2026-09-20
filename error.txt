@@ -1,0 +1,43 @@
+ERROR EXPLANATION AND SOLUTION
+================================
+
+ERROR MESSAGE:
+KeyError: 0
+
+LOCATION:
+File: ipl.py, Line 147
+In the bowlerRun() function when called via apply()
+
+ROOT CAUSE:
+When using DataFrame.apply(func, axis=1), the function receives each row as a pandas Series object.
+The code tried to access Series values by integer position using x[0] and x[1]:
+
+    def bowlerRun(x):
+        if x[0] in ['penalty', 'legbyes', 'byes']:  # ❌ WRONG
+            return 0
+        else:
+            return x[1]  # ❌ WRONG
+
+Problem: pandas Series use COLUMN NAMES as index labels, not integer positions.
+When you access x[0], pandas looks for an index label called "0", which doesn't exist.
+The actual column names are 'extra_type' and 'total_run'.
+
+SOLUTION:
+Access Series columns by their NAME instead of position:
+
+    def bowlerRun(x):
+        if x['extra_type'] in ['penalty', 'legbyes', 'byes']:  # ✓ CORRECT
+            return 0
+        else:
+            return x['total_run']  # ✓ CORRECT
+
+Same fix applies to bowlerWicket() function:
+
+    def bowlerWicket(x):
+        if x['kind'] in ['caught', 'caught and bowled', 'bowled', 'stumped', 'lbw', 'hit wicket']:
+            return x['isWicketDelivery']
+        else:
+            return 0
+
+KEY TAKEAWAY:
+When using .apply(axis=1), always use column names (x['column_name']) instead of indices (x[0]).
